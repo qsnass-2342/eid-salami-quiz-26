@@ -160,7 +160,6 @@
       transition: var(--transition);
       display: flex;
       align-items: center;
-      justify-content: center;
       gap: 8px;
     }
     .gender-card.selected {
@@ -185,6 +184,7 @@
       background: var(--primary);
       border-color: var(--primary);
       box-shadow: 0 0 8px var(--primary);
+      border: 2px solid rgb(0, 0, 0);
     }
     .gender-card label {
       margin: 0;
@@ -613,11 +613,11 @@
       <h2>👤 আপনার তথ্য</h2>
       <div style="margin: 16px 0;">
         <label>আপনার সম্পূর্ণ নাম</label>
-        <input type="text" id="giverName" placeholder="যেমন: ফারদিন" class="w-100">
+        <input type="text" id="giverName" placeholder="যেমন: আবু তাহের" class="w-100">
       </div>
       <div style="margin: 16px 0;">
         <label>সর্বোচ্চ সালামির পরিমাণ (টাকা)</label>
-        <input type="number" id="maxSalami" min="1" value="1000" class="w-100">
+        <input type="number" id="maxSalami" min="1" placeholder="যেমন: 500" class="w-100">
       </div>
       <div style="margin: 16px 0;">
         <label>আপনার লিঙ্গ নির্বাচন করুন :</label>
