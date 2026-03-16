@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>ঈদ সালামি কুইজ</title>
+  <!-- Google Fonts & Firebase (compat v8) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;600;700&family=Noto+Serif+Bengali:wght@400;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <style>
+    /* ----- CSS variables & reset ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    :root {
+      --primary: #FF8C42;
+      --accent: #F9C784;
+      --heading: #FFFFFF;
+      --body-text: #E0E0E0;
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --border-light: rgba(255, 255, 255, 0.15);
+      --border-hover: rgba(255, 140, 66, 0.3);
+      --glass-blur: blur(20px);
+      --transition: 0.3s ease;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, rgba(0,0,0,0.4), rgba(0,0,0,0.5)), url('bodybg.png') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: var(--body-text);
+    }
+
+    /* consistent background on all screens */
+    @media (max-width: 768px) {
+      body {
+        background: linear-gradient(135deg, rgba(0,0,0,0.4), rgba(0,0,0,0.5)), url('bodybg.png') no-repeat center center fixed;
+        background-size: cover;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1000px;
+      margin: 0 auto;
+      position: relative;
+      animation: fadeIn 0.6s ease;
+    }
+
+    /* ----- glass card & effects ----- */
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-light);
+      border-radius: 28px;
+      padding: 32px 36px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .glass-card:hover {
+      border-color: var(--border-hover);
+      box-shadow: 0 25px 50px rgba(255, 140, 66, 0.15);
+      transform: translateY(-4px);
+    }
+
+    /* ----- typography ----- */
+    h1, h2, h3 {
+      font-family: 'Crimson Text', serif;
+      color: var(--heading);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      font-size: 3.5rem;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .bengali-text, label, .question-text, .option-btn, .bengali {
+      font-family: 'Noto Serif Bengali', serif;
+      font-weight: 400;
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: var(--accent);
+      margin-bottom: 28px;
+    }
+
+    /* ----- header emoji ----- */
+    .glow-emoji {
+      font-size: 5rem;
+      display: inline-block;
+      animation: glow 2s infinite ease-in-out;
+      margin-bottom: 8px;
+    }
+
+    @keyframes glow {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    /* ----- form elements ----- */
+    input, .radio-group {
+      background: rgba(0,0,0,0.2);
+      border: 1px solid var(--border-light);
+      border-radius: 40px;
+      padding: 12px 22px;
+      color: white;
+      font-size: 1rem;
+      transition: var(--transition);
+      width: 100%;
+      backdrop-filter: blur(5px);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: rgba(255,140,66,0.1);
+    }
+
+    label {
+      color: var(--heading);
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    /* gender cards with background */
+    .gender-group {
+      display: flex;
+      gap: 16px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+    .gender-card {
+      flex: 1 1 auto;
+      min-width: 100px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-light);
+      border-radius: 50px;
+      padding: 12px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .gender-card.selected {
+      background: var(--primary);
+      border-color: white;
+      color: black;
+      font-weight: 600;
+    }
+    .gender-card input[type="radio"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid white;
+      border-radius: 50%;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      transition: var(--transition);
+    }
+    .gender-card input[type="radio"]:checked {
+      background: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+    }
+    .gender-card label {
+      margin: 0;
+      color: inherit;
+      cursor: pointer;
+      font-family: 'Noto Serif Bengali', serif;
+    }
+
+    /* ----- question list (scrollable & custom scroll) ----- */
+    .questions-scroll {
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 8px;
+      margin: 24px 0;
+      border-radius: 20px;
+    }
+    /* quadrilateral scrollbar */
+    .questions-scroll::-webkit-scrollbar {
+      width: 10px;
+    }
+    .questions-scroll::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.05);
+      border-radius: 0;
+    }
+    .questions-scroll::-webkit-scrollbar-thumb {
+      background: #ff8c42;
+      border-radius: 0;
+    }
+
+    .question-item {
+      background: rgba(0,0,0,0.3);
+      border-radius: 24px;
+      margin-bottom: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+    }
+
+    .question-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 22px;
+      cursor: pointer;
+      background: rgba(0,0,0,0.2);
+    }
+
+    .question-header input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--primary);
+      transform: scale(1.1);
+      margin-right: 6px;
+    }
+
+    .question-number {
+      background: var(--primary);
+      color: black;
+      font-weight: bold;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    .question-text {
+      flex: 1;
+      font-size: 1.05rem;
+    }
+
+    /* options panel */
+    .question-options {
+      padding: 16px 22px;
+      border-top: 1px dashed var(--border-light);
+      display: none;
+    }
+    .question-options.active {
+      display: block;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .option-item {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border-light);
+      border-radius: 50px;
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+    }
+    .option-item:hover {
+      background: rgba(255,140,66,0.2);
+      border-color: var(--primary);
+    }
+    .option-item input[type="radio"] {
+      opacity: 0;
+      position: absolute;
+      width: 0;
+    }
+    .option-text {
+      flex: 1;
+      font-family: 'Noto Serif Bengali', serif;
+    }
+    .checkmark {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.2rem;
+      margin-left: 8px;
+    }
+    .option-item input[type="radio"]:checked + .option-text + .checkmark,
+    .option-item input[type="radio"]:checked ~ .checkmark {
+      background: var(--primary);
+      color: black;
+    }
+
+    /* ----- buttons & loading spinner ----- */
+    .btn-primary {
+      background: var(--primary);
+      border: none;
+      color: #1e1e1e;
+      font-weight: 600;
+      font-size: 1.2rem;
+      padding: 16px 30px;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 8px 18px rgba(255,140,66,0.3);
+      width: fit-content;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #ffa55c;
+      transform: scale(1.02);
+      box-shadow: 0 12px 24px rgba(255,140,66,0.5);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border-light);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: 500;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255,255,255,0.1);
+      border-color: var(--primary);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* loading spinner */
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(0,0,0,0.2);
+      border-radius: 50%;
+      border-top-color: #1e1e1e;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ----- modal ----- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal {
+      background: var(--card-bg);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-light);
+      border-radius: 40px;
+      max-width: 600px;
+      width: 90%;
+      padding: 42px 36px;
+      position: relative;
+      animation: slideInUp 0.4s;
+      text-align: center;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      font-size: 2rem;
+      color: white;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+    }
+
+    .link-box {
+      background: rgba(0,0,0,0.5);
+      padding: 18px;
+      border-radius: 30px;
+      word-break: break-all;
+      border: 1px solid var(--primary);
+      margin: 28px 0;
+      font-size: 1.2rem;
+    }
+
+    /* ----- quiz page (page2) ----- */
+    .receiver-input-section {
+      margin: 20px 0;
+    }
+    .receiver-input-section label {
+      display: block;
+      margin-bottom: 6px;
+    }
+    #receiverName {
+      width: 100%;
+    }
+    .info-box {
+      background: rgba(255,140,66,0.15);
+      border-left: 5px solid var(--primary);
+      padding: 16px;
+      border-radius: 16px;
+      margin: 20px 0;
+      font-family: 'Noto Serif Bengali', serif;
+    }
+    .question-counter {
+      font-size: 1.2rem;
+      color: var(--accent);
+      margin: 20px 0 10px;
+    }
+    .large-question {
+      font-size: 2rem;
+      font-family: 'Noto Serif Bengali', serif;
+      margin: 20px 0;
+      line-height: 1.3;
+    }
+    .quiz-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 28px 0;
+    }
+    .quiz-option-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border-light);
+      border-radius: 50px;
+      padding: 14px 28px;
+      font-size: 1.1rem;
+      color: white;
+      cursor: pointer;
+      transition: var(--transition);
+      flex: 1 1 auto;
+      min-width: 180px;
+      font-family: 'Noto Serif Bengali', serif;
+    }
+    .quiz-option-btn.selected {
+      background: var(--primary);
+      color: black;
+      border-color: white;
+      font-weight: 600;
+    }
+    .quiz-option-btn:hover {
+      background: rgba(255,140,66,0.3);
+    }
+    .quiz-navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 32px;
+    }
+    .btn-nav {
+      font-size: 1.1rem;
+    }
+
+    /* ----- result page (page3) ----- */
+    .result-wrapper {
+      text-align: center;
+    }
+    .result-emoji {
+      font-size: 5rem;
+      margin-bottom: 10px;
+    }
+    .result-greeting {
+      font-size: 2rem;
+      font-family: 'Crimson Text', serif;
+      color: var(--heading);
+    }
+    .result-subtext {
+      font-size: 1.2rem;
+      margin: 16px 0;
+      color: var(--accent);
+    }
+    .salami-certificate {
+      background: linear-gradient(145deg, rgba(255,140,66,0.2), rgba(0,0,0,0.4));
+      border: 2px solid var(--primary);
+      border-radius: 40px;
+      padding: 32px;
+      margin: 24px 0;
+      position: relative;
+    }
+    .certificate-title {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--primary);
+    }
+    .certificate-from, .certificate-to {
+      font-size: 1.2rem;
+      display: flex;
+      gap: 10px;
+      margin: 8px 0;
+    }
+    .salami-amount-display {
+      font-size: 5rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .salami-currency {
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+    .score-breakdown {
+      font-size: 1.3rem;
+      background: rgba(0,0,0,0.3);
+      padding: 10px;
+      border-radius: 50px;
+    }
+    .attempt-overlay {
+      position: absolute;
+      top: -10px;
+      right: 20px;
+      background: var(--primary);
+      color: black;
+      font-weight: bold;
+      padding: 8px 24px;
+      border-radius: 50px;
+      font-size: 1rem;
+    }
+    .screenshot-note {
+      margin: 20px 0;
+      font-style: italic;
+    }
+    .another-quiz-link {
+      background: transparent;
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      padding: 16px 32px;
+      border-radius: 60px;
+      font-size: 1.3rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 20px;
+      display: inline-block;
+    }
+    .another-quiz-link:hover {
+      background: var(--primary);
+      color: black;
+    }
+
+    /* utility */
+    .hidden { display: none; }
+    .flex { display: flex; align-items: center; gap: 12px; }
+    .mt-4 { margin-top: 28px; }
+    .w-100 { width: 100%; }
+    .text-center { text-align: center; }
+
+    /* animations */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideInUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .page { animation: slideInUp 0.5s ease; }
+
+    @media (max-width: 768px) {
+      h1 { font-size: 2.2rem; }
+      .glass-card { padding: 24px 20px; }
+      .modal { padding: 32px 24px; width: 85%; }
+      .large-question { font-size: 1.6rem; }
+      .gender-group { flex-direction: column; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- PAGE 1: QUIZ CREATION (GIVER) -->
+    <div id="page1" class="page glass-card">
+      <div class="text-center">
+        <span class="glow-emoji">⭐🌙</span>
+        <h1>ঈদ সালামি কুইজ</h1>
+        <div class="subtitle bengali-text">একটি সুন্দর এবং স্মার্ট উপায়ে আপনার প্রিয়জনদের সালামি দিন। প্রশ্নের উত্তর সঠিক করলে বেশি সালামি পাবে। 💝</div>
+      </div>
+
+      <!-- Giver info card -->
+      <h2>👤 আপনার তথ্য</h2>
+      <div style="margin: 16px 0;">
+        <label>আপনার সম্পূর্ণ নাম</label>
+        <input type="text" id="giverName" placeholder="যেমন: ফারদিন" class="w-100">
+      </div>
+      <div style="margin: 16px 0;">
+        <label>সর্বোচ্চ সালামির পরিমাণ (টাকা)</label>
+        <input type="number" id="maxSalami" min="1" value="1000" class="w-100">
+      </div>
+      <div style="margin: 16px 0;">
+        <label>আপনার লিঙ্গ নির্বাচন করুন :</label>
+        <div class="gender-group" id="genderGroup">
+          <div class="gender-card" data-gender="পুরুষ">
+            <input type="radio" name="gender" id="male" value="পুরুষ" checked>
+            <label for="male">পুরুষ</label>
+          </div>
+          <div class="gender-card" data-gender="মহিলা">
+            <input type="radio" name="gender" id="female" value="মহিলা">
+            <label for="female">মহিলা</label>
+          </div>
+          <div class="gender-card" data-gender="অন্যান্য">
+            <input type="radio" name="gender" id="other" value="অন্যান্য">
+            <label for="other">অন্যান্য</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question selection card -->
+      <h2>❓প্রশ্ন নির্বাচন করুন</h2>
+      <p class="bengali-text" style="margin-bottom: 16px;">যে প্রশ্নগুলি আপনার কুইজে রাখতে চান তার পাশে টিক মার্ক দিন। তারপর সঠিক উত্তর নির্বাচন করুন।</p>
+      <div id="questionsContainer" class="questions-scroll"></div>
+
+      <!-- Generate button with loading state -->
+      <div class="text-center mt-4">
+        <button class="btn-primary" id="generateLinkBtn">
+          <span>🔗 আপনার সালামি লিংক তৈরি করুন</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PAGE 2: QUIZ TAKING (RECEIVER) -->
+    <div id="page2" class="page glass-card hidden">
+      <div class="quiz-wrapper">
+        <div id="giverDisplayName" class="bengali-text" style="font-size:1.5rem; color:var(--accent);"></div>
+        <div class="info-box" id="infoBox"></div>
+        <div class="receiver-input-section">
+          <label id="receiverNameLabel">আপনার নাম লিখুন</label>
+          <input type="text" id="receiverName" placeholder="সালামি পাওয়ার জন্য নাম দিন">
+        </div>
+        <div class="question-counter" id="questionCounter">প্রশ্ন 1 / 3</div>
+        <div class="large-question" id="currentQuestion"></div>
+        <div class="quiz-options" id="optionsContainer"></div>
+        <div class="quiz-navigation">
+          <button class="btn btn-secondary btn-nav" id="prevBtn" style="display: none;">← পূর্ববর্তী</button>
+          <button class="btn btn-primary btn-nav" id="nextBtn">
+            <span>পরবর্তী →</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE 3: RESULT CERTIFICATE -->
+    <div id="page3" class="page glass-card hidden">
+      <div class="result-wrapper">
+        <div class="result-emoji" id="resultEmoji">😢</div>
+        <div class="result-greeting">ধন্যবাদ <span id="resultReceiverName"></span>!</div>
+        <div class="result-subtext" id="resultSubtext"></div>
+        <div id="certificateContainer" class="salami-certificate">
+          <div class="certificate-title">সালামি সার্টিফিকেট</div>
+          <div class="certificate-from" id="certificateFrom"><strong>প্রদানকারী:</strong> </div>
+          <div class="certificate-to" id="certificateTo"><strong>প্রাপক:</strong> </div>
+          <div class="salami-amount-display" id="salamiAmount">0</div>
+          <div class="salami-currency">টাকা</div>
+          <div class="score-breakdown" id="scoreDetail">0/0 সঠিক উত্তর • 0%</div>
+          <div class="attempt-overlay" id="attemptOverlay">1ST ATTEMPT</div>
+        </div>
+        <div class="screenshot-note" id="screenshotNote">📸 এই পেজের স্ক্রিনশট নিয়ে <span id="giverNameNote"></span> কে দেখান! এটিই আপনার সালামির প্রমাণ। 🎁</div>
+        <button class="another-quiz-link" id="newQuizBtn">আমিও সালামি দিতে চাই 🎁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="linkModal" class="modal-overlay">
+    <div class="modal">
+      <button class="close-modal" id="closeModalBtn">&times;</button>
+      <h2 style="color:var(--primary);">🎉 আপনার লিংক প্রস্তুত!</h2>
+      <p>এই লিংক শেয়ার করুন আপনার সালামি প্রত্যাশীদের সাথে:</p>
+      <div class="link-box" id="generatedLink"></div>
+      <button class="btn-primary w-100" id="copyLinkBtn">লিংক কপি করুন</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // ========== FIREBASE CONFIG ==========
+      // 🔴 Replace the following with your actual Firebase project config
+      const firebaseConfig = {
+        apiKey: "AIzaSyBntFpfU0pXRC9q7-mVeMP3Nhqb44Gaens",
+  authDomain: "quiz-cbd2d.firebaseapp.com",
+  projectId: "quiz-cbd2d",
+  storageBucket: "quiz-cbd2d.firebasestorage.app",
+  messagingSenderId: "152233779471",
+  appId: "1:152233779471:web:18df8375f7cd5389c89e7a"
+      };
+
+      // Initialize Firebase only if not already initialized
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const db = firebase.firestore();
+
+      // ---------- GLOBAL ----------
+      const questions = [
+        { text: "ঈদের দিনে আমি সাধারণত কী করি?", options: ["সবার বাসায় ঘুরি","বাসায় থাকি","ছবি তুলি","ঘুমাই"] },
+        { text: "আমার ফেভারিট চা কোনটি?", options: ["দুধ চা","চা খাই না","লাল চা","যা পাই তাই"] },
+        { text: "আমি সাধারণত কয়টার দিকে ঘুমাতে যাই?", options: ["রাত 10-12 টার মধ্যে","12-2 টার মধ্যে","2-4 টার মধ্যে","নির্দিষ্ট সময় নেই"] },
+        { text: "আমার এনার্জি লেভেল সবচেয়ে বেশি থাকে—", options: ["রাতে","দুপুরে","ভোরে","ডেডলাইনের আগে"] },
+        { text: "আমার স্বভাব কোনটির কাছাকাছি?", options: ["শান্ত কিন্তু গভীর","সবসময় সিরিয়াস","হালকা কৌতুকপূর্ণ","আনপ্রেডিক্টেবল"] },
+        { text: "আমি বেশি—", options: ["শ্রোতা (Listener)","বক্তা (Speaker)","পর্যবেক্ষক (Observer)","মিশ্র স্বভাবের"] },
+        { text: "আমি হঠাৎ চুপ হয়ে গেলে সাধারণত তার মানে—", options: ["ভাবছি","রাগ করেছি","ক্লান্ত","সবকিছু বিশ্লেষণ করছি"] },
+        { text: "আমি সাধারণত বেশি react করি—", options: ["সিরিয়াস আলোচনায়","র‍্যান্ডম মিমে","অন্যায় দেখলে","তেমন কিছুতেই না"] },
+        { text: "আমি বেশি পছন্দ করি—", options: ["ছোট সার্কেল","বড় গ্রুপ","একান্তে এক-টু-ওয়ান কথা বলা","অনলাইন কনভারসেশন"] },
+        { text: "আমার WhatsApp রিপ্লাই স্পিড কেমন?", options: ["বিদ্যুৎগতিতে","2-3 ঘণ্টা পরে","পরের দিন","মুড অনুযায়ী"] },
+        { text: "আমি বেশি compliment দিই নাকি roast করি?", options: ["Compliment","Roast","দুটোই পরিস্থিতি অনুযায়ী"] },
+        { text: "আমি কোন ধরনের রসিকতা বেশি করি?", options: ["ডার্ক হিউমার","ইন্টেলেকচুয়াল","স্যাটায়ার/সারকাস্টিক","নিরীহ ড্যাড জোক"] },
+        { text: "আমি সাধারণত কোন রঙের পোশাক বেশি পরি?", options: ["কালো","সাদা","নীল","লাল","সবুজ","মেরুন/বারগান্ডি","বেইজ বা হালকা আর্থ টোন","সামনে যা পাই"] },
+        { text: "আমি রাগ করলে সাধারণত কী করি?", options: ["চুপ হয়ে যাই","সরাসরি বলে দিই","ইগনোর করি","মিম শেয়ার করি"] },
+        { text: "আমাকে দেখে তোমার প্রথমে কী মনে পড়ে?", options: ["হাসি","বুদ্ধি","বন্ধুসুলভ ভাব","সুন্দর চুল"] },
+        { text: "আমি ডানহাতি না বাঁহাতি?", options: ["ডানহাতি","বাঁহাতি","দুটোই"] },
+        { text: "আমার কাছে সালামি চাইতে আসার আসল কারণ কী?", options: ["টাকা","ট্র্যাডিশন","বন্ডিং","চাপ"] },
+        { text: "আমি যদি বলি 'এই বছর সালামি নাই', তুমি—", options: ["তর্ক করবে","ইমোশনাল ব্ল্যাকমেইল করবে","মেনে নিয়ে চলে যাবে","পরের বছর ডাবল নেবে"] },
+        { text: "আমি বেশি কী পছন্দ করি?", options: ["শান্ত সময়","গভীর আলোচনা","সম্মান","টাকা"] },
+        { text: "ঈদের পর আমাকে ট্রিট দেবে?", options: ["অবশ্যই","দেখা যাক","টাকা নাই","Block me now"] }
+      ];
+
+      // DOM elements
+      const page1 = document.getElementById('page1');
+      const page2 = document.getElementById('page2');
+      const page3 = document.getElementById('page3');
+      const modalOverlay = document.getElementById('linkModal');
+      const generatedLinkDiv = document.getElementById('generatedLink');
+      const closeModal = document.getElementById('closeModalBtn');
+      const copyBtn = document.getElementById('copyLinkBtn');
+      const giverNameIn = document.getElementById('giverName');
+      const maxSalamiIn = document.getElementById('maxSalami');
+      const genderCards = document.querySelectorAll('.gender-card');
+      const questionsContainer = document.getElementById('questionsContainer');
+      const generateBtn = document.getElementById('generateLinkBtn');
+      const generateBtnSpan = generateBtn.querySelector('span');
+
+      // Page2 elements
+      const giverDisplay = document.getElementById('giverDisplayName');
+      const infoBox = document.getElementById('infoBox');
+      const receiverNameIn = document.getElementById('receiverName');
+      const questionCounter = document.getElementById('questionCounter');
+      const currentQuestionDiv = document.getElementById('currentQuestion');
+      const optionsContainer = document.getElementById('optionsContainer');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const nextBtnSpan = nextBtn.querySelector('span');
+
+      // Page3 elements
+      const resultEmoji = document.getElementById('resultEmoji');
+      const resultReceiverName = document.getElementById('resultReceiverName');
+      const resultSubtext = document.getElementById('resultSubtext');
+      const certificateFrom = document.getElementById('certificateFrom');
+      const certificateTo = document.getElementById('certificateTo');
+      const salamiAmountSpan = document.getElementById('salamiAmount');
+      const scoreDetail = document.getElementById('scoreDetail');
+      const attemptOverlay = document.getElementById('attemptOverlay');
+      const screenshotNote = document.getElementById('screenshotNote');
+      const giverNameNote = document.getElementById('giverNameNote');
+      const newQuizBtn = document.getElementById('newQuizBtn');
+
+      // State
+      let quizConfig = null;
+      let userAnswers = [];
+      let currentQIndex = 0;
+      let giverGenderSuffix = '';
+
+      // ---------- gender card selection ----------
+      genderCards.forEach(card => {
+        const radio = card.querySelector('input[type="radio"]');
+        card.addEventListener('click', (e) => {
+          if (e.target.tagName === 'INPUT' || e.target.tagName === 'LABEL') return;
+          radio.checked = true;
+          const ev = new Event('change', { bubbles: true });
+          radio.dispatchEvent(ev);
+        });
+        radio.addEventListener('change', () => {
+          genderCards.forEach(c => c.classList.remove('selected'));
+          if (radio.checked) {
+            card.classList.add('selected');
+          }
+        });
+        if (radio.checked) {
+          card.classList.add('selected');
+        }
+      });
+
+      // ---------- render question list ----------
+      function renderQuestionBank() {
+        let html = '';
+        questions.forEach((q, idx) => {
+          const qNumber = idx + 1;
+          html += `<div class="question-item" data-qidx="${idx}">
+            <div class="question-header">
+              <input type="checkbox" class="q-checkbox" id="chk_${idx}">
+              <span class="question-number">${qNumber}</span>
+              <span class="question-text bengali-text">${q.text}</span>
+            </div>
+            <div class="question-options" id="options_${qNumber}">
+              <div class="options-grid">`;
+          q.options.forEach((opt, optIdx) => {
+            html += `<label class="option-item">
+              <input type="radio" name="correct_q${qNumber}" value="${optIdx}">
+              <span class="option-text">${opt}</span>
+              <span class="checkmark">✓</span>
+            </label>`;
+          });
+          html += `</div></div></div>`;
+        });
+        questionsContainer.innerHTML = html;
+
+        document.querySelectorAll('.question-header').forEach((header) => {
+          const cb = header.querySelector('.q-checkbox');
+          const panel = header.parentElement.querySelector('.question-options');
+          header.addEventListener('click', (e) => {
+            if (e.target.tagName === 'INPUT' && e.target.type === 'checkbox') return;
+            cb.checked = !cb.checked;
+            panel.classList.toggle('active', cb.checked);
+          });
+          cb.addEventListener('change', (e) => {
+            panel.classList.toggle('active', e.target.checked);
+          });
+        });
+      }
+
+      // ---------- generate quiz link (page1) with loading ----------
+      generateBtn.addEventListener('click', async () => {
+        if (generateBtn.disabled) return;
+        generateBtn.disabled = true;
+        const originalText = generateBtnSpan.innerText;
+        generateBtnSpan.innerHTML = '<span class="spinner"></span> প্রক্রিয়াকরণ...';
+
+        try {
+          const giver = giverNameIn.value.trim();
+          const maxSalami = parseInt(maxSalamiIn.value);
+          if (!giver) {
+            alert('আপনার নাম লিখুন');
+            return;
+          }
+          if (!maxSalami || maxSalami < 1) {
+            alert('বৈধ সালামি পরিমাণ দিন (অন্তত ১ টাকা)');
+            return;
+          }
+
+          let selectedGender = '';
+          const genderRadios = document.getElementsByName('gender');
+          for (let radio of genderRadios) {
+            if (radio.checked) {
+              selectedGender = radio.value;
+              break;
+            }
+          }
+          if (!selectedGender) {
+            alert('লিঙ্গ নির্বাচন করুন');
+            return;
+          }
+
+          const selected = [];
+          const correctAns = {};
+          const checkboxes = document.querySelectorAll('.q-checkbox');
+          for (let i = 0; i < checkboxes.length; i++) {
+            if (checkboxes[i].checked) {
+              const qIdx = i;
+              const qNumber = i + 1;
+              const radios = document.getElementsByName(`correct_q${qNumber}`);
+              let selectedVal = null;
+              for (let r of radios) {
+                if (r.checked) {
+                  selectedVal = r.value;
+                  break;
+                }
+              }
+              if (selectedVal === null) {
+                alert(`প্রশ্ন ${qNumber} এর সঠিক উত্তর নির্বাচন করুন`);
+                return;
+              }
+              selected.push(qIdx);
+              correctAns[qIdx] = parseInt(selectedVal);
+            }
+          }
+          if (selected.length === 0) {
+            alert('কমপক্ষে একটি প্রশ্ন নির্বাচন করুন');
+            return;
+          }
+
+          const docRef = await db.collection('quizzes').add({
+            giverName: giver,
+            maxSalami: maxSalami,
+            gender: selectedGender,
+            selectedQuestions: selected,
+            correctAnswers: correctAns,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          const url = new URL(window.location.href);
+          url.searchParams.set('quizId', docRef.id);
+          generatedLinkDiv.innerText = url.toString();
+          modalOverlay.style.display = 'flex';
+        } catch (e) {
+          console.error(e);
+          alert('Firestore error: ' + e.message);
+        } finally {
+          generateBtn.disabled = false;
+          generateBtnSpan.innerHTML = originalText;
+        }
+      });
+
+      // modal close & copy
+      closeModal.addEventListener('click', () => modalOverlay.style.display = 'none');
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(generatedLinkDiv.innerText).then(() => {
+          alert('কপি হয়েছে!');
+        }).catch(() => {
+          alert('কপি ব্যর্থ, ম্যানুয়ালি কপি করুন');
+        });
+      });
+
+      // ---------- URL & page control ----------
+      async function loadQuizFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const quizId = params.get('quizId');
+        if (!quizId) { showPage1(); return; }
+
+        try {
+          const doc = await db.collection('quizzes').doc(quizId).get();
+          if (!doc.exists) { alert('কুইজ খুঁজে পাওয়া যায়নি'); showPage1(); return; }
+          quizConfig = { id: doc.id, ...doc.data() };
+          giverGenderSuffix = (quizConfig.gender === 'পুরুষ') ? 'ভাই' : (quizConfig.gender === 'মহিলা') ? 'আপু' : '';
+          const displayName = `${quizConfig.giverName} ${giverGenderSuffix}`;
+          giverDisplay.innerText = displayName;
+          infoBox.innerText = `নিচের প্রশ্ন গুলো ${displayName} এর সম্পর্কে। যত বেশি সঠিক উত্তর দিতে পারবে তত বেশি সালামি পাবে।`;
+          receiverNameIn.value = '';
+          userAnswers = new Array(quizConfig.selectedQuestions.length).fill(null);
+          currentQIndex = 0;
+          renderQuestionPage2();
+          showPage2();
+        } catch (e) { alert('Fetch error: ' + e.message); showPage1(); }
+      }
+
+      function showPage1() { page1.classList.remove('hidden'); page2.classList.add('hidden'); page3.classList.add('hidden'); }
+      function showPage2() { page1.classList.add('hidden'); page2.classList.remove('hidden'); page3.classList.add('hidden'); }
+      function showPage3() { page1.classList.add('hidden'); page2.classList.add('hidden'); page3.classList.remove('hidden'); }
+
+      // ---------- page2 render current question ----------
+      function renderQuestionPage2() {
+        if (!quizConfig) return;
+        const qIdx = quizConfig.selectedQuestions[currentQIndex];
+        const q = questions[qIdx];
+        currentQuestionDiv.innerText = q.text;
+        let optsHtml = '';
+        q.options.forEach((opt, i) => {
+          const selectedClass = (userAnswers[currentQIndex] === i) ? 'selected' : '';
+          optsHtml += `<button class="quiz-option-btn ${selectedClass}" data-opt-index="${i}">${opt}</button>`;
+        });
+        optionsContainer.innerHTML = optsHtml;
+
+        document.querySelectorAll('.quiz-option-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const idx = parseInt(e.target.dataset.optIndex);
+            userAnswers[currentQIndex] = idx;
+            renderQuestionPage2();
+          });
+        });
+
+        const total = quizConfig.selectedQuestions.length;
+        questionCounter.innerText = `প্রশ্ন ${currentQIndex+1} / ${total}`;
+        prevBtn.style.display = currentQIndex === 0 ? 'none' : 'inline-block';
+        if (currentQIndex === total-1) nextBtnSpan.innerText = 'সালামি বুঝে নিন →';
+        else nextBtnSpan.innerText = 'পরবর্তী →';
+      }
+
+      window.previousQuestion = function() {
+        if (currentQIndex > 0) { currentQIndex--; renderQuestionPage2(); }
+      };
+
+      window.nextQuestion = async function() {
+        if (nextBtn.disabled) return;
+        if (!quizConfig) return;
+        if (userAnswers[currentQIndex] === null) { alert('একটি অপশন বাছুন'); return; }
+
+        if (currentQIndex === quizConfig.selectedQuestions.length - 1) {
+          // Last question – compute result
+          const recName = receiverNameIn.value.trim();
+          if (!recName) { alert('আপনার নাম দিন'); return; }
+
+          // Disable next button to prevent double submission
+          nextBtn.disabled = true;
+          const originalNextText = nextBtnSpan.innerText;
+          nextBtnSpan.innerHTML = '<span class="spinner"></span> গণনা...';
+
+          try {
+            let correct = 0;
+            quizConfig.selectedQuestions.forEach((qid, i) => {
+              if (userAnswers[i] === quizConfig.correctAnswers[qid]) correct++;
+            });
+            const total = quizConfig.selectedQuestions.length;
+            const percent = Math.round((correct/total)*100);
+            const salami = Math.round((percent/100) * quizConfig.maxSalami);
+            let emoji = '😢';
+            if (percent >= 80) emoji = '🎉'; else if (percent >= 60) emoji = '😊'; else if (percent >= 40) emoji = '🤔';
+
+            await db.collection('attempts').add({
+              quizId: quizConfig.id,
+              receiverName: recName,
+              salamiAmount: salami,
+              timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            const attemptsSnap = await db.collection('attempts')
+              .where('quizId', '==', quizConfig.id)
+              .where('receiverName', '==', recName)
+              .get();
+            const attemptNumber = attemptsSnap.size;
+
+            resultEmoji.innerText = emoji;
+            resultReceiverName.innerText = recName;
+            const displayName = `${quizConfig.giverName} ${giverGenderSuffix}`;
+            resultSubtext.innerText = `${displayName} এর তরফ থেকে আপনার জন্য এই পরিমাণ সালামি বরাদ্দ করেছেন`;
+            certificateFrom.innerHTML = `<strong>প্রদানকারী:</strong> ${quizConfig.giverName}`;
+            certificateTo.innerHTML = `<strong>প্রাপক:</strong> ${recName}`;
+            salamiAmountSpan.innerText = salami;
+            scoreDetail.innerText = `${correct}/${total} সঠিক উত্তর • ${percent}%`;
+            const ordinal = (attemptNumber === 1) ? '১ম' : (attemptNumber === 2) ? '২য়' : (attemptNumber === 3) ? '৩য়' : attemptNumber+'তম';
+            attemptOverlay.innerText = `${ordinal} প্রচেষ্টা`;
+            giverNameNote.innerText = quizConfig.giverName;
+            screenshotNote.innerHTML = `📸 এই পেজের স্ক্রিনশট নিয়ে ${quizConfig.giverName} কে দেখান! এটিই আপনার সালামির প্রমাণ। 🎁`;
+
+            showPage3();
+          } catch (e) {
+            alert('একটি ত্রুটি হয়েছে: ' + e.message);
+          } finally {
+            nextBtn.disabled = false;
+            nextBtnSpan.innerHTML = originalNextText;
+          }
+        } else {
+          currentQIndex++;
+          renderQuestionPage2();
+        }
+      };
+
+      prevBtn.addEventListener('click', previousQuestion);
+      nextBtn.addEventListener('click', nextQuestion);
+
+      newQuizBtn.addEventListener('click', () => {
+        window.location.href = window.location.pathname;
+      });
+
+      renderQuestionBank();
+      loadQuizFromUrl();
+    })();
+  </script>
+</body>
+</html>
